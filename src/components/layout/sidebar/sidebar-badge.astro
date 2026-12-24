@@ -1,0 +1,22 @@
+---
+// src/components/layout/sidebar/sidebar-badge.astro
+interface Props {
+  label: string;
+  tone?: "emerald" | "amber" | "red" | "purple" | "cyan";
+}
+const { label, tone = "cyan" } = Astro.props;
+const toneClass = {
+  emerald:
+    "bg-semanticEmerald/15 text-semanticEmerald border-semanticEmerald/30",
+  amber: "bg-semanticAmber/15 text-semanticAmber border-semanticAmber/30",
+  red: "bg-semanticRed/15 text-semanticRed border-semanticRed/30",
+  purple: "bg-accentPurple/15 text-accentPurple border-accentPurple/30",
+  cyan: "bg-accentCyan/15 text-accentCyan border-accentCyan/30",
+}[tone];
+---
+
+<span
+  class:list={["px-1.5 py-0.5 rounded-full text-[10px] font-mono", toneClass]}
+>
+  {label}
+</span>

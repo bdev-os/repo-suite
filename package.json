@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
+    "@mdi/js": "^7.4.47",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
     "lucide": "^1.96.0",

@@ -75,9 +75,13 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 p-3 rounded-lg bg-bg/70 border border-border text-xs font-mono">
         <div>
           <span class="block text-[10px] text-zinc-500">Plataforma</span>
-          <span id="repo-detect-platform" class="text-accentCyan">
-            Sin detectar
-          </span>
+          <div class="mt-0.5 flex items-center gap-1.5 text-xs font-mono font-semibold text-accentCyan">
+            <i
+              id="repo-detect-platform-icon"
+              class="mdi mdi-source-branch text-sm"
+            ></i>
+            <span id="repo-detect-platform">Sin detectar</span>
+          </div>
         </div>
         <div>
           <span class="block text-[10px] text-zinc-500">Estado Git</span>
@@ -180,58 +184,29 @@
           todavía.
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label
-              for="local-default-license"
-              class="block text-[11px] text-zinc-400 mb-1"
-            >
-              Licencia por defecto
-            </label>
-            <select
-              id="local-default-license"
-              class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan"
-            >
-              <option value="MIT">MIT</option>
-              <option value="Apache-2.0">Apache 2.0</option>
-              <option value="GPL-3.0">GPL-3.0</option>
-              <option value="BSD-3-Clause">BSD-3-Clause</option>
-              <option value="ISC">ISC</option>
-              <option value="Proprietary">Proprietary</option>
-            </select>
+        <div class="p-3.5 rounded-lg bg-bg/70 border border-border space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+              Remotos Git
+            </span>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-add-settings-remote"
+                type="button"
+                class="px-2 py-1 rounded bg-surface hover:bg-surfaceHover border border-border text-[11px] font-mono text-accentCyan transition"
+              >
+                + Remote
+              </button>
+              <button
+                id="btn-save-repo-remotes"
+                type="button"
+                class="px-2.5 py-1 rounded bg-accentPurple/20 hover:bg-accentPurple/30 border border-accentPurple/40 text-[11px] font-semibold text-accentPurple transition"
+              >
+                Guardar remotes
+              </button>
+            </div>
           </div>
-          <div>
-            <label
-              for="local-copyright-year"
-              class="block text-[11px] text-zinc-400 mb-1"
-            >
-              Año copyright
-            </label>
-            <input
-              id="local-copyright-year"
-              type="text"
-              placeholder="2026"
-              class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan"
-            />
-          </div>
-          <div class="flex flex-col justify-end gap-2 pb-1">
-            <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
-              <input
-                id="local-commit-emojis"
-                type="checkbox"
-                class="accent-cyan-400"
-              />
-              <span>Emojis en commits</span>
-            </label>
-            <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
-              <input
-                id="local-include-copyright"
-                type="checkbox"
-                class="accent-cyan-400"
-              />
-              <span>Incluir copyright</span>
-            </label>
-          </div>
+          <div id="settings-remotes-list" class="space-y-2"></div>
         </div>
 
         <div class="pt-2 flex items-center justify-end gap-2">

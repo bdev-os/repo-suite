@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { createSettingsApiPlugin } from "./scripts/settings-api.plugin.mjs";
 
 export default defineConfig({
-  output: "static",
+  output: "server",
   outDir: "./dist",
   server: {
     host: "127.0.0.1",

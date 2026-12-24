@@ -84,6 +84,73 @@ export function normalizeSettingsSchema(raw: unknown): JsonSettingsSchema {
   };
 }
 
+/**
+ * Normaliza la configuración local preservando provider y remotes, y omitiendo el proveedor inactivo.
+ */
+export function normalizeLocalSettingsSchema(
+  raw: unknown,
+): Record<string, unknown> {
+  const base = createEmptySettingsSchema();
+  if (!raw || typeof raw !== "object") {
+    return {
+      provider: null,
+      remotes: [],
+      github: base.github,
+      gitlab: base.gitlab,
+      commitEmojis: base.commitEmojis,
+      defaultLicense: base.defaultLicense,
+      includeCopyright: base.includeCopyright,
+      copyrightYear: base.copyrightYear,
+    };
+  }
+
+  const candidate = raw as JsonSettingsSchema;
+  const provider =
+    candidate.provider === "github" || candidate.provider === "gitlab"
+      ? candidate.provider
+      : null;
+
+  const remotes = Array.isArray(candidate.remotes)
+    ? candidate.remotes
+        .map((entry) => ({
+          name: typeof entry?.name === "string" ? entry.name.trim() : "",
+          url: typeof entry?.url === "string" ? entry.url.trim() : "",
+        }))
+        .filter((entry) => entry.name && entry.url)
+    : [];
+
+  const github = normalizeProviderIdentity(candidate.github);
+  const gitlab = normalizeProviderIdentity(candidate.gitlab);
+
+  return {
+    provider,
+    remotes,
+    ...(provider === "github"
+      ? { github }
+      : provider === "gitlab"
+        ? { gitlab }
+        : { github, gitlab }),
+    commitEmojis:
+      typeof candidate.commitEmojis === "boolean"
+        ? candidate.commitEmojis
+        : base.commitEmojis,
+    defaultLicense:
+      typeof candidate.defaultLicense === "string" &&
+      candidate.defaultLicense.trim()
+        ? candidate.defaultLicense.trim()
+        : base.defaultLicense,
+    includeCopyright:
+      typeof candidate.includeCopyright === "boolean"
+        ? candidate.includeCopyright
+        : base.includeCopyright,
+    copyrightYear:
+      typeof candidate.copyrightYear === "string" &&
+      candidate.copyrightYear.trim()
+        ? candidate.copyrightYear.trim()
+        : base.copyrightYear,
+  };
+}
+
 function normalizeProviderIdentity(raw: unknown): ProviderIdentity {
   if (!raw || typeof raw !== "object") {
     return { username: "", email: "" };

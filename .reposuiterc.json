@@ -1,15 +1,17 @@
 {
+  "provider": "github",
+  "remotes": [
+    {
+      "name": "origin",
+      "url": "git@github.com:bdev-os/repo-suite.git"
+    }
+  ],
   "github": {
     "username": "bracodev",
     "email": "hi@bracodev"
   },
-  "gitlab": {
-    "username": "",
-    "email": ""
-  },
-  "commitEmojis": true,
+  "commitEmojis": false,
   "defaultLicense": "MIT",
-  "includeCopyright": true,
-  "copyrightYear": "2026",
-  "auditedRepos": []
+  "includeCopyright": false,
+  "copyrightYear": "2026"
 }

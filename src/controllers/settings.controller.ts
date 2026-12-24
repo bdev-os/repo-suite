@@ -2,33 +2,40 @@ import { formatProviderLabel } from "@/config/remote-detect.helper";
 import {
   createEmptySettingsSchema,
   hasProviderIdentityData,
+  normalizeLocalSettingsSchema,
 } from "@/config/settings-schema.config";
 import {
   detectLocalRepo,
   formatRepoScopeLabel,
   initializeLocalRepo,
   scaffoldBaseRepoFiles,
+  updateRepoRemotes,
 } from "@/services/repo-detect.service";
-import type { InitRemotePayload } from "@/services/repo-detect.service";
 import {
   loadSettingsBundle,
   saveSettingsScope,
 } from "@/services/settings-storage.service";
+import { hydrateFromRepoResult } from "@/stores/suite";
 import type {
   GitProvider,
+  InitRemotePayload,
   JsonSettingsSchema,
-  RepoDetectionResult,
+  PersistedRemoteEntry,
+  ProviderIdentity,
 } from "@/types/settings.types";
+import type { RepoDetectionResult, Scope } from "@/types/suite.types";
 
 interface SettingsControllerState {
   local: JsonSettingsSchema;
   global: JsonSettingsSchema;
+  rawLocalJson: string | null;
   hasLocal: boolean;
   hasGlobal: boolean;
   globalPath: string;
   source: "server" | "browser";
   repo: RepoDetectionResult;
   initRemoteRows: InitRemotePayload[];
+  repoRemoteRows: InitRemotePayload[];
 }
 
 const state: SettingsControllerState = {
@@ -50,26 +57,34 @@ const state: SettingsControllerState = {
     hasGitHub: false,
     hasGitLab: false,
     scope: "repo",
+    files: [],
   },
   initRemoteRows: [{ name: "origin", url: "" }],
+  repoRemoteRows: [{ name: "origin", url: "" }],
+  rawLocalJson: null
 };
 
 /**
- * Inicializa la detección del repositorio, carga las configuraciones JSON plano y enlaza los controles.
+ * Initializes repository detection, loads flat JSON settings, and binds module event handlers.
  */
 export async function initSettingsModule(): Promise<void> {
-  const [bundle, detection] = await Promise.all([
+  const [bundle, detection, rawLocal] = await Promise.all([
     loadSettingsBundle(),
     detectLocalRepo(),
+    fetchRawLocalSettingsJson(),
   ]);
 
   state.local = bundle.local;
   state.global = bundle.global;
+  state.rawLocalJson = rawLocal;
   state.hasLocal = bundle.hasLocal;
   state.hasGlobal = bundle.hasGlobal;
   state.globalPath = bundle.globalPath;
   state.source = bundle.source;
   state.repo = detection;
+  syncRepoRemoteRowsFromDetection(detection);
+
+  hydrateFromRepoResult(detection);
 
   bindEvents();
   renderHeaderDetection();
@@ -81,8 +96,30 @@ export async function initSettingsModule(): Promise<void> {
   }
 }
 
+async function fetchRawLocalSettingsJson(): Promise<string | null> {
+  try {
+    const response = await fetch("/api/settings", {
+      method: "GET",
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const payload = (await response.json()) as {
+      hasLocal?: boolean;
+      local?: unknown;
+    };
+    if (!payload.hasLocal || !payload.local) {
+      return null;
+    }
+    return JSON.stringify(payload.local, null, 2);
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Abre el modal de edición de la configuración global.
+ * Opens the global settings modal showing only the anchored provider when one is detected.
  */
 export function openSettingsModal(isOnboarding = false): void {
   const modal = document.getElementById("settings-global-modal");
@@ -97,8 +134,8 @@ export function openSettingsModal(isOnboarding = false): void {
       ? "Configuración inicial"
       : "Configuración global";
     subtitle.textContent = isOnboarding
-      ? "Define tus valores por defecto para GitHub o GitLab antes de comenzar."
-      : "Preferencias por defecto guardadas en tu equipo para nuevos repositorios.";
+      ? "Define tus valores por defecto para tu proveedor Git antes de comenzar."
+      : "Preferencias por defecto guardadas para el proveedor de este repositorio.";
   }
 
   setInputValue("modal-global-gh-username", state.global.github.username);
@@ -113,12 +150,13 @@ export function openSettingsModal(isOnboarding = false): void {
     state.global.includeCopyright,
   );
 
+  syncProviderVisibility();
   modal.classList.remove("hidden");
   modal.classList.add("flex");
 }
 
 /**
- * Cierra el modal de configuración global.
+ * Closes the global settings modal.
  */
 export function closeSettingsModal(): void {
   const modal = document.getElementById("settings-global-modal");
@@ -130,7 +168,7 @@ export function closeSettingsModal(): void {
 }
 
 /**
- * Abre el modal para inicializar el repositorio Git con uno o varios remotes.
+ * Opens the repository initialization modal and renders remote rows.
  */
 export function openInitRepoModal(): void {
   const modal = document.getElementById("init-repo-modal");
@@ -149,7 +187,7 @@ export function openInitRepoModal(): void {
 }
 
 /**
- * Cierra el modal de inicialización del repositorio.
+ * Closes the repository initialization modal and resets its step.
  */
 export function closeInitRepoModal(): void {
   const modal = document.getElementById("init-repo-modal");
@@ -159,6 +197,80 @@ export function closeInitRepoModal(): void {
   modal.classList.add("hidden");
   modal.classList.remove("flex");
   setInitModalStep("remotes");
+}
+
+function getAnchoredProvider(): GitProvider | null {
+  if (state.repo.primaryProvider) {
+    return state.repo.primaryProvider;
+  }
+  if (state.repo.providers.length > 0) {
+    return state.repo.providers[0] ?? null;
+  }
+  return null;
+}
+
+function getCleanRemotes(): PersistedRemoteEntry[] {
+  return state.repoRemoteRows
+    .map((entry) => ({ name: entry.name.trim(), url: entry.url.trim() }))
+    .filter((entry) => entry.name && entry.url);
+}
+
+function syncProviderVisibility(): void {
+  const anchored = getAnchoredProvider();
+  const showGithub = anchored ? anchored === "github" : true;
+  const showGitlab = anchored ? anchored === "gitlab" : true;
+
+  document
+    .getElementById("local-provider-section-github")
+    ?.classList.toggle("hidden", !showGithub);
+  document
+    .getElementById("local-provider-section-gitlab")
+    ?.classList.toggle("hidden", !showGitlab);
+
+  document
+    .querySelectorAll<HTMLElement>('[data-provider-section="github"]')
+    .forEach((el) => el.classList.toggle("hidden", !showGithub));
+  document
+    .querySelectorAll<HTMLElement>('[data-provider-section="gitlab"]')
+    .forEach((el) => el.classList.toggle("hidden", !showGitlab));
+
+  document
+    .querySelectorAll<HTMLElement>('[data-modal-provider="github"]')
+    .forEach((el) => el.classList.toggle("hidden", !showGithub));
+  document
+    .querySelectorAll<HTMLElement>('[data-modal-provider="gitlab"]')
+    .forEach((el) => el.classList.toggle("hidden", !showGitlab));
+
+  document
+    .getElementById("local-provider-empty-warning")
+    ?.classList.toggle("hidden", !state.repo.initialized || Boolean(anchored));
+}
+
+function syncRepoRemoteRowsFromDetection(detection: RepoDetectionResult): void {
+  const rows = detection.remotes.map((remote) => ({
+    name: remote.name,
+    url: remote.fetchUrl || remote.pushUrl || "",
+  }));
+  state.repoRemoteRows = rows.length > 0 ? rows : [{ name: "origin", url: "" }];
+}
+
+function getProviderIdentity(
+  schema: JsonSettingsSchema,
+  provider: GitProvider,
+): ProviderIdentity {
+  return provider === "github" ? schema.github : schema.gitlab;
+}
+
+function setProviderIdentity(
+  schema: JsonSettingsSchema,
+  provider: GitProvider,
+  identity: ProviderIdentity,
+): void {
+  if (provider === "github") {
+    schema.github = identity;
+    return;
+  }
+  schema.gitlab = identity;
 }
 
 function setInitModalStep(step: "remotes" | "scaffold"): void {
@@ -180,12 +292,12 @@ function setInitModalStep(step: "remotes" | "scaffold"): void {
     "init-repo-modal-title",
     isScaffold ? "Crear archivos base" : "Inicializar repositorio Git",
   );
-  const subtitle = document.getElementById("init-repo-modal-subtitle");
-  if (subtitle) {
-    subtitle.innerHTML = isScaffold
+  setTextContent(
+    "init-repo-modal-subtitle",
+    isScaffold
       ? "Opcionalmente genera los archivos iniciales del repositorio."
-      : 'Ejecuta <span class="font-mono text-accentCyan">git init</span> y agrega uno o varios remotes.';
-  }
+      : "Ejecuta git init y agrega uno o varios remotes.",
+  );
 
   if (isScaffold) {
     const activeLicense =
@@ -220,6 +332,12 @@ function bindEvents(): void {
   document
     .getElementById("btn-export-settings-json")
     ?.addEventListener("click", handleExportJson);
+  document
+    .getElementById("btn-add-settings-remote")
+    ?.addEventListener("click", handleAddSettingsRemoteRow);
+  document
+    .getElementById("btn-save-repo-remotes")
+    ?.addEventListener("click", handleSaveRepoRemotes);
 
   document
     .getElementById("btn-header-init-repo")
@@ -250,83 +368,132 @@ function renderInitRemoteRows(): void {
     return;
   }
 
-  container.innerHTML = state.initRemoteRows
-    .map(
-      (row, index) => `
-        <div class="grid grid-cols-12 gap-2 items-center" data-init-remote-index="${index}">
-          <input
-            type="text"
-            value="${escapeAttribute(row.name)}"
-            placeholder="origin"
-            data-remote-field="name"
-            data-remote-index="${index}"
-            class="col-span-4 px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-accentCyan outline-none focus:border-accentCyan"
-          />
-          <input
-            type="text"
-            value="${escapeAttribute(row.url)}"
-            placeholder="git@github.com:org/repo.git"
-            data-remote-field="url"
-            data-remote-index="${index}"
-            class="col-span-6 px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan"
-          />
-          <div class="col-span-2 flex items-center justify-end gap-1">
-            <button
-              type="button"
-              data-remote-action="add"
-              data-remote-index="${index}"
-              class="w-7 h-7 rounded-lg bg-bg hover:bg-accentCyan/20 border border-border hover:border-accentCyan/40 text-xs font-bold text-accentCyan transition"
-              title="Agregar remote"
-            >+</button>
-            <button
-              type="button"
-              data-remote-action="remove"
-              data-remote-index="${index}"
-              class="w-7 h-7 rounded-lg bg-bg hover:bg-semanticRed/20 border border-border hover:border-semanticRed/40 text-xs font-bold text-semanticRed transition"
-              title="Quitar remote"
-            >-</button>
-          </div>
-        </div>
-      `,
-    )
-    .join("");
+  const rows = buildRemoteRows(state.initRemoteRows, () =>
+    renderInitRemoteRows(),
+  );
+  container.replaceChildren(...rows);
+}
 
-  container
-    .querySelectorAll<HTMLInputElement>("input[data-remote-field]")
-    .forEach((input) => {
-      input.addEventListener("input", () => {
-        const idx = Number(input.dataset.remoteIndex);
-        const field = input.dataset.remoteField as "name" | "url";
-        if (state.initRemoteRows[idx]) {
-          state.initRemoteRows[idx][field] = input.value;
-        }
-      });
+function renderRepoRemotesList(): void {
+  const container = document.getElementById("settings-remotes-list");
+  if (!container) {
+    return;
+  }
+
+  const rows = buildRemoteRows(state.repoRemoteRows, () =>
+    renderRepoRemotesList(),
+  );
+  container.replaceChildren(...rows);
+}
+
+function buildRemoteRows(
+  targetRows: InitRemotePayload[],
+  onRerender: () => void,
+): HTMLDivElement[] {
+  return targetRows.map((row, index) => {
+    const rowElement = document.createElement("div");
+    rowElement.className = "grid grid-cols-12 gap-2 items-center";
+    rowElement.dataset.remoteIndex = String(index);
+
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.value = row.name;
+    nameInput.placeholder = "origin";
+    nameInput.className =
+      "col-span-4 px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-accentCyan outline-none focus:border-accentCyan";
+    nameInput.addEventListener("input", () => {
+      if (targetRows[index]) {
+        targetRows[index].name = nameInput.value;
+      }
     });
 
-  container
-    .querySelectorAll<HTMLButtonElement>("button[data-remote-action]")
-    .forEach((button) => {
-      button.addEventListener("click", () => {
-        const idx = Number(button.dataset.remoteIndex);
-        const action = button.dataset.remoteAction;
-        if (action === "add") {
-          state.initRemoteRows.splice(idx + 1, 0, { name: "", url: "" });
-          renderInitRemoteRows();
-          return;
-        }
-        if (state.initRemoteRows.length <= 1) {
-          state.initRemoteRows = [{ name: "origin", url: "" }];
-        } else {
-          state.initRemoteRows.splice(idx, 1);
-        }
-        renderInitRemoteRows();
-      });
+    const urlInput = document.createElement("input");
+    urlInput.type = "text";
+    urlInput.value = row.url;
+    urlInput.placeholder = "git@github.com:org/repo.git";
+    urlInput.className =
+      "col-span-6 px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan";
+    urlInput.addEventListener("input", () => {
+      if (targetRows[index]) {
+        targetRows[index].url = urlInput.value;
+      }
     });
+
+    const actions = document.createElement("div");
+    actions.className = "col-span-2 flex items-center justify-end gap-1";
+
+    const addButton = document.createElement("button");
+    addButton.type = "button";
+    addButton.textContent = "+";
+    addButton.title = "Agregar remote";
+    addButton.className =
+      "w-7 h-7 rounded-lg bg-bg hover:bg-accentCyan/20 border border-border hover:border-accentCyan/40 text-xs font-bold text-accentCyan transition";
+    addButton.addEventListener("click", () => {
+      targetRows.splice(index + 1, 0, { name: "", url: "" });
+      onRerender();
+    });
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "-";
+    removeButton.title = "Quitar remote";
+    removeButton.className =
+      "w-7 h-7 rounded-lg bg-bg hover:bg-semanticRed/20 border border-border hover:border-semanticRed/40 text-xs font-bold text-semanticRed transition";
+    removeButton.addEventListener("click", () => {
+      if (targetRows.length <= 1) {
+        targetRows[0] = { name: "origin", url: "" };
+      } else {
+        targetRows.splice(index, 1);
+      }
+      onRerender();
+    });
+
+    actions.append(addButton, removeButton);
+    rowElement.append(nameInput, urlInput, actions);
+    return rowElement;
+  });
 }
 
 function handleAddInitRemoteRow(): void {
   state.initRemoteRows.push({ name: "", url: "" });
   renderInitRemoteRows();
+}
+
+function handleAddSettingsRemoteRow(): void {
+  state.repoRemoteRows.push({ name: "", url: "" });
+  renderRepoRemotesList();
+}
+
+async function handleSaveRepoRemotes(): Promise<void> {
+  const saveButton = document.getElementById(
+    "btn-save-repo-remotes",
+  ) as HTMLButtonElement | null;
+  const remotes = getCleanRemotes();
+
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Guardando...";
+  }
+
+  try {
+    state.repo = await updateRepoRemotes(remotes);
+    syncRepoRemoteRowsFromDetection(state.repo);
+    hydrateFromRepoResult(state.repo);
+    renderHeaderDetection();
+    renderSettingsView();
+    showToast("Remotos Git actualizados", "success");
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "No se pudieron guardar los remotes";
+    showToast(message, "error");
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "Guardar remotes";
+    }
+  }
 }
 
 async function handleConfirmInitRepo(): Promise<void> {
@@ -344,6 +511,8 @@ async function handleConfirmInitRepo(): Promise<void> {
 
   try {
     state.repo = await initializeLocalRepo(remotes);
+    syncRepoRemoteRowsFromDetection(state.repo);
+    hydrateFromRepoResult(state.repo);
     renderHeaderDetection();
     renderSettingsView();
     showToast("Repositorio inicializado correctamente", "success");
@@ -366,10 +535,10 @@ async function handleConfirmScaffoldFiles(): Promise<void> {
   const confirmButton = document.getElementById(
     "btn-confirm-scaffold-files",
   ) as HTMLButtonElement | null;
-  const provider = state.repo.primaryProvider;
+  const provider = getAnchoredProvider();
   const holder = provider
-    ? state.local[provider].username ||
-      state.global[provider].username ||
+    ? getProviderIdentity(state.local, provider).username ||
+      getProviderIdentity(state.global, provider).username ||
       state.repo.owner
     : state.repo.owner;
 
@@ -405,7 +574,7 @@ async function handleConfirmScaffoldFiles(): Promise<void> {
 }
 
 function renderHeaderDetection(): void {
-  const activeProvider: GitProvider | null = state.repo.primaryProvider;
+  const activeProvider = getAnchoredProvider();
   const ghButton = document.getElementById("btn-provider-github");
   const glButton = document.getElementById("btn-provider-gitlab");
 
@@ -423,7 +592,7 @@ function renderHeaderDetection(): void {
         : "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition";
   }
 
-  const scopes: Array<"org" | "repo" | "profile"> = ["org", "repo", "profile"];
+  const scopes: Scope[] = ["org", "repo", "profile"];
   for (const scope of scopes) {
     const button = document.getElementById(`btn-scope-${scope}`);
     if (!button) {
@@ -467,6 +636,41 @@ function renderHeaderDetection(): void {
   }
 }
 
+function renderPlatformBadge(anchoredProvider: GitProvider | null): void {
+  const iconEl = document.getElementById("repo-detect-platform-icon");
+  const labelEl = document.getElementById("repo-detect-platform");
+
+  if (anchoredProvider === "github") {
+    if (iconEl) {
+      iconEl.className = "mdi mdi-github text-sm text-accentCyan";
+    }
+    if (labelEl) {
+      labelEl.className = "text-accentCyan";
+      labelEl.textContent = formatProviderLabel("github");
+    }
+    return;
+  }
+
+  if (anchoredProvider === "gitlab") {
+    if (iconEl) {
+      iconEl.className = "mdi mdi-gitlab text-sm text-accentPurple";
+    }
+    if (labelEl) {
+      labelEl.className = "text-accentPurple";
+      labelEl.textContent = formatProviderLabel("gitlab");
+    }
+    return;
+  }
+
+  if (iconEl) {
+    iconEl.className = "mdi mdi-source-branch text-sm text-zinc-400";
+  }
+  if (labelEl) {
+    labelEl.className = "text-zinc-400";
+    labelEl.textContent = "Sin detectar";
+  }
+}
+
 function renderSettingsView(): void {
   setTextContent("settings-global-path-label", state.globalPath);
   setTextContent(
@@ -474,14 +678,9 @@ function renderSettingsView(): void {
     state.source === "server" ? "archivo local" : "navegador",
   );
 
-  const platformLabel =
-    state.repo.providers.length > 0
-      ? state.repo.providers
-          .map((provider) => formatProviderLabel(provider))
-          .join(" + ")
-      : "Sin detectar";
+  const anchoredProvider = getAnchoredProvider();
+  renderPlatformBadge(anchoredProvider);
 
-  setTextContent("repo-detect-platform", platformLabel);
   setTextContent(
     "repo-detect-initialized",
     state.repo.initialized ? "Inicializado" : "No inicializado",
@@ -495,16 +694,7 @@ function renderSettingsView(): void {
       : "text-semanticAmber";
   }
 
-  const ghSection = document.getElementById("local-provider-section-github");
-  const glSection = document.getElementById("local-provider-section-gitlab");
-  const emptyWarning = document.getElementById("local-provider-empty-warning");
-
-  ghSection?.classList.toggle("hidden", !state.repo.hasGitHub);
-  glSection?.classList.toggle("hidden", !state.repo.hasGitLab);
-  emptyWarning?.classList.toggle(
-    "hidden",
-    !state.repo.initialized || state.repo.hasGitHub || state.repo.hasGitLab,
-  );
+  syncProviderVisibility();
 
   setInputValue("local-gh-username", state.local.github.username);
   setInputValue("local-gh-email", state.local.github.email);
@@ -530,6 +720,7 @@ function renderSettingsView(): void {
     String(state.global.auditedRepos.length),
   );
 
+  renderRepoRemotesList();
   renderAuditedReposList();
   renderOriginAutofillBanner();
 }
@@ -540,18 +731,32 @@ function renderAuditedReposList(): void {
     return;
   }
 
+  container.replaceChildren();
+
   if (state.global.auditedRepos.length === 0) {
-    container.innerHTML =
-      "<p class='m-0 text-xs text-zinc-500'>Sin repositorios registrados en el historial.</p>";
+    const empty = document.createElement("p");
+    empty.className = "m-0 text-xs text-zinc-500";
+    empty.textContent = "Sin repositorios registrados en el historial.";
+    container.appendChild(empty);
     return;
   }
 
-  container.innerHTML = state.global.auditedRepos
-    .map(
-      (entry) =>
-        `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-surface border border-border font-mono text-[11px]"><span class="text-zinc-200 truncate">${escapeHtml(entry.name)}</span><span class="text-accentCyan shrink-0">${formatProviderLabel(entry.provider)}</span></div>`,
-    )
-    .join("");
+  for (const entry of state.global.auditedRepos) {
+    const row = document.createElement("div");
+    row.className =
+      "flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-surface border border-border font-mono text-[11px]";
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "text-zinc-200 truncate";
+    nameSpan.textContent = entry.name;
+
+    const providerSpan = document.createElement("span");
+    providerSpan.className = "text-accentCyan shrink-0";
+    providerSpan.textContent = formatProviderLabel(entry.provider);
+
+    row.append(nameSpan, providerSpan);
+    container.appendChild(row);
+  }
 }
 
 function renderOriginAutofillBanner(): void {
@@ -562,14 +767,16 @@ function renderOriginAutofillBanner(): void {
     return;
   }
 
-  const provider = state.repo.primaryProvider;
+  const provider = getAnchoredProvider();
   if (!provider) {
     banner.classList.add("hidden");
     return;
   }
 
-  const localEmpty = !hasProviderIdentityData(state.local[provider]);
-  const globalHasData = hasProviderIdentityData(state.global[provider]);
+  const localIdentity = getProviderIdentity(state.local, provider);
+  const globalIdentity = getProviderIdentity(state.global, provider);
+  const localEmpty = !hasProviderIdentityData(localIdentity);
+  const globalHasData = hasProviderIdentityData(globalIdentity);
 
   if (localEmpty && globalHasData) {
     const label = formatProviderLabel(provider);
@@ -583,15 +790,16 @@ function renderOriginAutofillBanner(): void {
 }
 
 function handleAutofillFromGlobal(): void {
-  const provider = state.repo.primaryProvider;
+  const provider = getAnchoredProvider();
   if (!provider) {
     return;
   }
 
-  state.local[provider] = {
-    username: state.global[provider].username,
-    email: state.global[provider].email,
-  };
+  const globalIdentity = getProviderIdentity(state.global, provider);
+  setProviderIdentity(state.local, provider, {
+    username: globalIdentity.username,
+    email: globalIdentity.email,
+  });
 
   renderSettingsView();
   updateLivePreview();
@@ -602,19 +810,26 @@ function handleAutofillFromGlobal(): void {
 }
 
 async function handleSaveLocal(): Promise<void> {
+  const anchoredProvider = getAnchoredProvider();
+  const cleanRemotes = getCleanRemotes();
+
   state.local = {
-    github: state.repo.hasGitHub
-      ? {
-          username: getInputValue("local-gh-username"),
-          email: getInputValue("local-gh-email"),
-        }
-      : state.local.github,
-    gitlab: state.repo.hasGitLab
-      ? {
-          username: getInputValue("local-gl-username"),
-          email: getInputValue("local-gl-email"),
-        }
-      : state.local.gitlab,
+    provider: anchoredProvider,
+    remotes: cleanRemotes,
+    github:
+      anchoredProvider === "github" || !state.repo.initialized
+        ? {
+            username: getInputValue("local-gh-username"),
+            email: getInputValue("local-gh-email"),
+          }
+        : state.local.github,
+    gitlab:
+      anchoredProvider === "gitlab" || !state.repo.initialized
+        ? {
+            username: getInputValue("local-gl-username"),
+            email: getInputValue("local-gl-email"),
+          }
+        : state.local.gitlab,
     defaultLicense: getInputValue("local-default-license") || "MIT",
     copyrightYear: getInputValue("local-copyright-year") || "2026",
     commitEmojis: getCheckboxValue("local-commit-emojis"),
@@ -623,6 +838,7 @@ async function handleSaveLocal(): Promise<void> {
   };
 
   const savedSource = await saveSettingsScope("local", state.local);
+  state.rawLocalJson = await fetchRawLocalSettingsJson();
   state.hasLocal = true;
   state.source = savedSource;
 
@@ -632,15 +848,22 @@ async function handleSaveLocal(): Promise<void> {
 }
 
 async function handleSaveGlobal(): Promise<void> {
+  const anchoredProvider = getAnchoredProvider();
   state.global = {
-    github: {
-      username: getInputValue("modal-global-gh-username"),
-      email: getInputValue("modal-global-gh-email"),
-    },
-    gitlab: {
-      username: getInputValue("modal-global-gl-username"),
-      email: getInputValue("modal-global-gl-email"),
-    },
+    github:
+      anchoredProvider === "gitlab"
+        ? state.global.github
+        : {
+            username: getInputValue("modal-global-gh-username"),
+            email: getInputValue("modal-global-gh-email"),
+          },
+    gitlab:
+      anchoredProvider === "github"
+        ? state.global.gitlab
+        : {
+            username: getInputValue("modal-global-gl-username"),
+            email: getInputValue("modal-global-gl-email"),
+          },
     defaultLicense: getInputValue("modal-global-license") || "MIT",
     copyrightYear: getInputValue("modal-global-copyright-year") || "2026",
     commitEmojis: getCheckboxValue("modal-global-commit-emojis"),
@@ -680,7 +903,17 @@ function updateLivePreview(): void {
   if (!output) {
     return;
   }
-  output.textContent = JSON.stringify(state.local, null, 2);
+
+  if (state.rawLocalJson) {
+    output.textContent = state.rawLocalJson;
+    return;
+  }
+
+  output.textContent = JSON.stringify(
+    normalizeLocalSettingsSchema(state.local),
+    null,
+    2,
+  );
 }
 
 function showToast(
@@ -738,15 +971,4 @@ function setTextContent(id: string, value: string): void {
   if (element) {
     element.textContent = value;
   }
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function escapeAttribute(value: string): string {
-  return escapeHtml(value).replace(/"/g, "&quot;");
 }

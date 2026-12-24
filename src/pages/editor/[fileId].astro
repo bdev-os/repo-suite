@@ -3,6 +3,7 @@ export const prerender = false;
 
 import MainLayout from "@/layouts/base.layout.astro";
 import SettingsView from "@/views/settings.view.astro";
+import ReadmeView from "@/views/readme.view.astro";
 import PackageJsonView from "@/views/package-json.view.astro";
 import SettingsModal from "@/components/modals/settings.modal.astro";
 import InitRepoModal from "@/components/modals/init-repo.modal.astro";
@@ -48,6 +49,11 @@ if (!currentFile) {
     <SettingsView />
   ) : currentFile.id === "package_json" ? (
     <PackageJsonView />
+  ) : currentFile.id === "readme" || currentFile.id === "profile_readme" ? (
+    <ReadmeView
+      target={currentFile.id === "profile_readme" ? "profile" : "repo"}
+      filePath={currentFile.path}
+    />
   ) : (
     <div class="p-5 rounded-xl bg-surface border border-border space-y-1">
       <div class="text-xs font-mono text-accentCyan">{currentFile.path}</div>
@@ -63,7 +69,20 @@ if (!currentFile) {
 
 <script>
   import { initSettingsModule } from "@/controllers/settings.controller";
+  import { initReadmeModule } from "@/controllers/readme.controller";
+
   document.addEventListener("DOMContentLoaded", () => {
+    const readmeRoot = document.getElementById(
+      "view-readme-builder",
+    ) as HTMLElement | null;
+    if (readmeRoot) {
+      const target =
+        readmeRoot.dataset.readmeTarget === "profile" ? "profile" : "repo";
+      const filePath = readmeRoot.dataset.readmePath || "README.md";
+      void initReadmeModule({ target, filePath });
+      return;
+    }
     void initSettingsModule();
   });
+
 </script>

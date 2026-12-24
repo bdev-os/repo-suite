@@ -1,0 +1,175 @@
+---
+interface Props {
+  target?: "repo" | "profile";
+  filePath?: string;
+}
+
+const { target = "repo", filePath = "README.md" } = Astro.props;
+---
+
+<section
+  id="view-readme-builder"
+  data-readme-target={target}
+  data-readme-path={filePath}
+  class="w-full space-y-3"
+>
+  <div class="p-3 rounded-xl bg-surface/80 border border-border flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <i class="mdi mdi-file-document-edit-outline text-base text-accentCyan leading-none"></i>
+      <span
+        class="font-mono text-xs text-zinc-200 truncate"
+        id="readme-target-path"
+      >
+        {filePath}
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        id="btn-readme-save-disk"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accentCyan hover:bg-cyan-300 text-zinc-950 text-xs font-bold transition"
+      >
+        <i class="mdi mdi-content-save-outline text-sm leading-none"></i>
+        <span>Guardar</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="max-w-6xl space-y-3">
+    <div class="relative flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-surface border border-border">
+      <div class="flex flex-wrap items-center gap-1" id="readme-toolbar">
+        <button
+          type="button"
+          data-md-token="h1"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          H1
+        </button>
+        <button
+          type="button"
+          data-md-token="h2"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          H2
+        </button>
+        <button
+          type="button"
+          data-md-token="h3"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          H3
+        </button>
+        <button
+          type="button"
+          data-md-token="bold"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          B
+        </button>
+        <button
+          type="button"
+          data-md-token="italic"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          I
+        </button>
+        <button
+          type="button"
+          data-md-token="code"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          &lt;/&gt;
+        </button>
+        <button
+          type="button"
+          data-md-token="block"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          ```
+        </button>
+        <button
+          type="button"
+          data-md-token="ul"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          Lista
+        </button>
+        <button
+          type="button"
+          data-md-token="check"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          Check
+        </button>
+        <button
+          type="button"
+          data-md-token="link"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          Link
+        </button>
+        <button
+          type="button"
+          data-md-token="quote"
+          class="px-2 py-1 rounded bg-bg hover:bg-accentCyan/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentCyan"
+        >
+          Cita
+        </button>
+        <button
+          id="btn-readme-emoji-picker"
+          type="button"
+          class="inline-flex items-center gap-1 px-2 py-1 rounded bg-bg hover:bg-accentPurple/15 border border-border font-mono text-[11px] text-zinc-200 hover:text-accentPurple"
+          title="Insertar emoji"
+        >
+          <i class="mdi mdi-emoticon-outline text-sm leading-none"></i>
+          <span>Emoji</span>
+        </button>
+      </div>
+
+      <div class="flex items-center bg-bg border border-border rounded-lg p-0.5">
+        <button
+          id="btn-readme-mode-edit"
+          type="button"
+          data-mode="edit"
+          class="px-2.5 py-1 rounded text-[11px] text-zinc-400"
+        >
+          Editar
+        </button>
+        <button
+          id="btn-readme-mode-preview"
+          type="button"
+          data-mode="preview"
+          class="px-2.5 py-1 rounded text-[11px] text-zinc-400"
+        >
+          Vista Previa
+        </button>
+        <button
+          id="btn-readme-mode-split"
+          type="button"
+          data-mode="split"
+          class="px-2.5 py-1 rounded text-[11px] bg-surface text-accentCyan border border-accentCyan/30"
+        >
+          Dividido
+        </button>
+      </div>
+
+      <div
+        id="readme-emoji-popover"
+        class="hidden absolute top-full left-2.5 mt-1.5 z-20 p-2 rounded-xl bg-surface border border-border shadow-xl grid grid-cols-6 gap-1"
+      ></div>
+    </div>
+
+    <div id="readme-editor-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+      <textarea
+        id="readme-editor-textarea"
+        rows="16"
+        class="w-full p-4 rounded-xl bg-surface border border-border font-mono text-xs text-zinc-100 outline-none focus:border-accentCyan resize-y"
+      ></textarea>
+      <div
+        id="readme-markdown-preview"
+        class="p-5 rounded-xl bg-surface border border-border md-preview max-h-[520px] overflow-y-auto"
+      ></div>
+    </div>
+  </div>
+</section>

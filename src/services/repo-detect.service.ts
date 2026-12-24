@@ -25,6 +25,7 @@ const FALLBACK_DETECTION: RepoDetectionResult = {
   hasGitHub: false,
   hasGitLab: false,
   scope: "repo",
+  files: [], // ← NUEVO
 };
 
 /**
@@ -142,6 +143,9 @@ function mapDetectionPayload(
     hasGitHub: Boolean(payload.hasGitHub),
     hasGitLab: Boolean(payload.hasGitLab),
     scope: normalizeScope(payload.scope),
+    files: Array.isArray(payload.files)
+      ? payload.files.filter((f): f is string => typeof f === "string")
+      : [], // ← NUEVO
   };
 }
 

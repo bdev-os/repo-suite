@@ -19,6 +19,7 @@ import type {
   JsonSettingsSchema,
   RepoDetectionResult,
 } from "@/types/settings.types";
+import { hydrateFromRepoResult } from "@/stores/suite";
 
 interface SettingsControllerState {
   local: JsonSettingsSchema;
@@ -50,6 +51,7 @@ const state: SettingsControllerState = {
     hasGitHub: false,
     hasGitLab: false,
     scope: "repo",
+    files: [], // ← NUEVO
   },
   initRemoteRows: [{ name: "origin", url: "" }],
 };
@@ -70,6 +72,8 @@ export async function initSettingsModule(): Promise<void> {
   state.globalPath = bundle.globalPath;
   state.source = bundle.source;
   state.repo = detection;
+
+  hydrateFromRepoResult(detection);
 
   bindEvents();
   renderHeaderDetection();
@@ -344,6 +348,7 @@ async function handleConfirmInitRepo(): Promise<void> {
 
   try {
     state.repo = await initializeLocalRepo(remotes);
+    hydrateFromRepoResult(state.repo); // ← NUEVO
     renderHeaderDetection();
     renderSettingsView();
     showToast("Repositorio inicializado correctamente", "success");

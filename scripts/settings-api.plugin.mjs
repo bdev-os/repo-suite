@@ -242,6 +242,8 @@ function detectLocalRepository(repoRoot) {
     hasGitDir ||
     runGitCommand(repoRoot, ["rev-parse", "--is-inside-work-tree"]) === "true";
 
+  const rootFiles = safeReadRootFiles(repoRoot);
+
   if (!initialized) {
     return {
       initialized: false,
@@ -255,6 +257,7 @@ function detectLocalRepository(repoRoot) {
       hasGitHub: false,
       hasGitLab: false,
       scope: "repo",
+      files: rootFiles,
     };
   }
 
@@ -296,8 +299,33 @@ function detectLocalRepository(repoRoot) {
     hasGitHub: detectedSet.has("github"),
     hasGitLab: detectedSet.has("gitlab"),
     scope,
+    files: rootFiles,
   };
 }
+
+function safeReadRootFiles(repoRoot) {
+  try {
+    return fs.readdirSync(repoRoot).filter((entry) => {
+      if (
+        entry === "node_modules" ||
+        entry === ".git" ||
+        entry === "dist" ||
+        entry === ".astro" ||
+        entry === "vendor"
+      ) {
+        return false;
+      }
+      try {
+        return fs.statSync(path.join(repoRoot, entry)).isFile();
+      } catch {
+        return false;
+      }
+    });
+  } catch {
+    return [];
+  }
+}
+
 
 function runGitCommand(cwd, args) {
   try {

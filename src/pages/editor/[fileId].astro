@@ -1,0 +1,55 @@
+---
+// src/pages/editor/[fileId].astro
+export const prerender = false;
+
+import MainLayout from "@/layouts/base.layout.astro";
+import SettingsView from "@/components/views/settings.view.astro";
+import PackageJsonView from "@/components/views/package-json.view.astro";
+
+
+import { buildCatalog } from "@/lib/catalog";
+import type { RepoContext } from "@/lib/types";
+
+// 1. Leer contexto desde cookie
+const ctxCookie = Astro.cookies.get("bdev_ctx")?.value;
+const defaultContext: RepoContext = {
+  provider: "github",
+  scope: "repo",
+  tech: "unknown",
+  hasPackageJson: false,
+  hasComposerJson: false,
+  hasPyproject: false,
+  hasGoMod: false,
+  hasCargoToml: false,
+};
+
+let context: RepoContext = defaultContext;
+if (ctxCookie) {
+  try {
+    context = {
+      ...defaultContext,
+      ...JSON.parse(decodeURIComponent(ctxCookie)),
+    };
+  } catch {
+    context = defaultContext;
+  }
+}
+
+// 2. Validar acceso a la ruta solicitada
+const allowedCatalog = buildCatalog(context);
+const { fileId } = Astro.params;
+const currentFile = allowedCatalog.find((item) => item.id === fileId);
+
+if (!currentFile) {
+  const fallbackId = allowedCatalog[0]?.id ?? "tree";
+  return Astro.redirect(`/editor/${fallbackId}`);
+}
+---
+
+<MainLayout activeFile={currentFile} context={context}>
+  {currentFile.id === "settings" ? (
+    <SettingsView />
+  ) : currentFile.id === "package_json" ? (
+    <PackageJsonView />
+  ) : currentFile.id === "tree"}
+</MainLayout>

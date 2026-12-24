@@ -1,0 +1,35 @@
+---
+// src/components/layout/sidebar/sidebar.astro
+import SidebarGroup from "./sidebar-group.astro";
+import SidebarItem from "./sidebar-item.astro";
+import { buildCatalog, groupCatalog } from "@/lib/catalog";
+import { activeFileStore, modifiedStore, contextStore } from "@/stores/suite";
+import type { RepoContext } from "@/lib/types";
+
+interface Props {
+  activeId?: string;
+  context?: RepoContext;
+}
+
+const { activeId = activeFileStore.get(), context = contextStore.get() } =
+  Astro.props;
+
+const groups = groupCatalog(buildCatalog(context));
+const modified = modifiedStore.get();
+---
+
+<aside class="w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-bg p-3 flex flex-col gap-3 overflow-y-auto">
+  <div id="file-tree" class="space-y-4">
+    {groups.map(({ group, items }) => (
+      <SidebarGroup group={group}>
+        {items.map((item) => (
+          <SidebarItem
+            item={item}
+            active={activeId === item.id}
+            modified={modified.has(item.id)}
+          />
+        ))}
+      </SidebarGroup>
+    ))}
+  </div>
+</aside>

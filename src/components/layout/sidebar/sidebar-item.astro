@@ -1,0 +1,40 @@
+---
+// src/components/layout/sidebar/sidebar-item.astro
+import type { CatalogItem } from "@/lib/types";
+
+interface Props {
+  item: CatalogItem;
+  active: boolean;
+  modified: boolean;
+}
+const { item, active, modified } = Astro.props;
+const iconClass = item.mdi.startsWith("mdi-") ? item.mdi : `mdi-${item.mdi}`;
+---
+
+<a
+  href={`/editor/${item.id}`}
+  data-file-id={item.id}
+  data-active={active ? "true" : "false"}
+  class:list={[
+    "sidebar-item w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs transition border",
+    "data-[active=true]:bg-accentCyan/10 data-[active=true]:text-accentCyan data-[active=true]:border-accentCyan/30",
+    "data-[active=false]:text-zinc-400 data-[active=false]:hover:text-zinc-100 data-[active=false]:hover:bg-surface data-[active=false]:border-transparent",
+  ]}
+>
+  <span class="flex items-center gap-2 min-w-0">
+    <i
+      data-item-icon
+      class={`mdi ${iconClass} text-base leading-none shrink-0`}
+    ></i>
+    <span data-item-name class="font-mono truncate">
+      {item.path.split("/").pop()}
+    </span>
+  </span>
+  <span
+    data-modified-dot
+    class:list={[
+      "w-1.5 h-1.5 rounded-full bg-accentPurple shrink-0",
+      { hidden: !modified },
+    ]}
+  ></span>
+</a>

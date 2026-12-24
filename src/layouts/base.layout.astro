@@ -1,14 +1,24 @@
 ---
 import "@/styles/main.css";
 import HeaderComponent from "@/components/layout/header.component.astro";
-import SidebarComponent from "@/components/layout/sidebar.component.astro";
+import SidebarComponent from "@/components/layout/sidebar/sidebar.astro";
 import LivePanelComponent from "@/components/layout/live-panel.component.astro";
+import type { CatalogItem, RepoContext } from "@/lib/types";
 
 interface Props {
   title?: string;
+  activeFile?: CatalogItem;
+  context?: RepoContext;
 }
 
-const { title = "BDEV Repo Suite v6" } = Astro.props;
+const { title = "BDEV Repo Suite v6", activeFile, context } = Astro.props;
+
+// Normaliza el icono para evitar que falte "mdi-"
+const activeIcon = activeFile?.mdi
+  ? activeFile.mdi.startsWith("mdi-")
+    ? activeFile.mdi
+    : `mdi-${activeFile.mdi}`
+  : "mdi-file-tree-outline";
 ---
 
 <!doctype html>
@@ -16,33 +26,29 @@ const { title = "BDEV Repo Suite v6" } = Astro.props;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <title>{activeFile ? `${activeFile.path} — ${title}` : title}</title>
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link href="https://googleapis.com" rel="stylesheet" />
   </head>
   <body class="min-h-screen flex flex-col bg-bg text-zinc-100 antialiased">
     <HeaderComponent />
 
     <div class="flex-1 flex flex-col lg:flex-row min-h-0">
-      <SidebarComponent />
+      <SidebarComponent activeId={activeFile?.id} context={context} />
 
       <main class="flex-1 flex flex-col min-w-0 bg-bg">
         <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-surface/40">
           <div class="flex items-center gap-2 min-w-0">
             <i
               id="active-file-icon"
-              data-lucide="folder-tree"
-              class="w-4 h-4 text-accentCyan shrink-0"
+              class={`mdi ${activeIcon} text-base leading-none text-accentCyan shrink-0`}
             ></i>
             <span
               id="active-file-path"
               class="font-mono text-xs sm:text-sm font-medium text-zinc-100 truncate"
             >
-              Árbol Completo
+              {activeFile?.path ?? "Árbol Completo"}
             </span>
             <span
               id="active-file-modified"
@@ -55,7 +61,7 @@ const { title = "BDEV Repo Suite v6" } = Astro.props;
             id="active-file-hint"
             class="text-[11px] font-mono text-zinc-500"
           >
-            Vista general de arquitectura
+            {activeFile?.desc ?? "Vista general de arquitectura"}
           </div>
         </div>
 

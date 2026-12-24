@@ -26,12 +26,14 @@ export interface RepoDetectionResult {
   branch: string;
   owner: string;
   repoName: string;
-  remotes: GitRemoteEntry[];
-  primaryProvider: GitProvider | null;
-  providers: GitProvider[];
+  remotes: Array<{ name: string; fetchUrl: string; pushUrl: string }>;
+  primaryProvider: "github" | "gitlab" | null;
+  providers: Array<"github" | "gitlab">;
   hasGitHub: boolean;
   hasGitLab: boolean;
   scope: RepoScope;
+  /** Archivos en la raíz del repo (para detectar stack) */
+  files: string[]; // ← NUEVO
 }
 
 export interface JsonSettingsSchema {

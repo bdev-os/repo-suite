@@ -1,0 +1,130 @@
+---
+---
+
+<header class="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+  <div class="flex flex-wrap items-center gap-2.5">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-accentCyan/20 to-accentPurple/20 border border-accentCyan/40 flex items-center justify-center">
+        <i class="mdi mdi-cube-outline text-lg text-accentCyan leading-none"></i>
+      </div>
+      <div class="leading-tight">
+        <span class="font-bold tracking-tight text-sm md:text-base text-white">
+          BDEV <span class="text-accentCyan">Repo Suite</span>
+        </span>
+        <span class="ml-1 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface border border-border text-accentPurple">
+          v6
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center bg-surface border border-border rounded-lg p-0.5">
+      <button
+        id="btn-provider-github"
+        type="button"
+        data-provider="github"
+        class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition"
+      >
+        <i class="mdi mdi-github text-sm leading-none"></i>
+        <span>GitHub</span>
+      </button>
+      <button
+        id="btn-provider-gitlab"
+        type="button"
+        data-provider="gitlab"
+        class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition"
+      >
+        <i class="mdi mdi-gitlab text-sm leading-none text-[#fc6d26]"></i>
+        <span>GitLab</span>
+      </button>
+    </div>
+
+    <div class="flex items-center bg-surface border border-border rounded-lg p-0.5">
+      <button
+        id="btn-scope-org"
+        type="button"
+        data-scope="org"
+        class="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition"
+      >
+        <i class="mdi mdi-domain text-sm leading-none"></i>
+        <span>Org / Grupo</span>
+      </button>
+      <button
+        id="btn-scope-repo"
+        type="button"
+        data-scope="repo"
+        class="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition"
+      >
+        <i class="mdi mdi-source-repository text-sm leading-none"></i>
+        <span>Repo / Proyecto</span>
+      </button>
+      <button
+        id="btn-scope-profile"
+        type="button"
+        data-scope="profile"
+        class="flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition"
+      >
+        <i class="mdi mdi-account-circle-outline text-sm leading-none"></i>
+        <span>Perfil</span>
+      </button>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border text-[11px] font-mono text-semanticEmerald">
+      <i class="mdi mdi-source-branch text-sm leading-none"></i>
+      <span id="header-branch-name">sin rama</span>
+    </div>
+
+    <span
+      id="header-repo-init-badge"
+      class="px-2 py-1 rounded-lg bg-surface border border-border text-[10px] font-mono uppercase tracking-wider text-zinc-400"
+    >
+      Detectando...
+    </span>
+
+    <button
+      id="btn-header-init-repo"
+      type="button"
+      class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-semanticAmber/15 hover:bg-semanticAmber/25 border border-semanticAmber/40 text-[11px] font-semibold text-semanticAmber transition"
+    >
+      <i class="mdi mdi-rocket-launch-outline text-sm leading-none"></i>
+      <span>Inicializar repo</span>
+    </button>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      id="btn-open-connect-modal"
+      type="button"
+      class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-accentCyan/40 text-xs font-medium text-accentCyan transition"
+    >
+      <i class="mdi mdi-connection text-sm leading-none"></i>
+      <span id="connect-btn-label">Conectar Repo</span>
+    </button>
+    <button
+      id="btn-open-audit-tab"
+      type="button"
+      class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface hover:bg-surfaceHover border border-border text-xs font-medium text-zinc-200 transition"
+    >
+      <i
+        id="header-audit-icon"
+        class="mdi mdi-shield-check-outline text-sm leading-none text-semanticEmerald"
+      ></i>
+      <span class="hidden md:inline">Auditoría</span>
+      <span
+        id="header-audit-badge"
+        class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-semanticEmerald/15 text-semanticEmerald"
+      >
+        OK
+      </span>
+    </button>
+    <button
+      id="btn-open-diff-modal"
+      type="button"
+      class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accentPurple hover:bg-purple-400 text-white text-xs font-semibold transition"
+    >
+      <i class="mdi mdi-source-pull text-sm leading-none"></i>
+      <span>
+        Ver Diff / <span id="pr-label">PR</span>
+      </span>
+    </button>
+  </div>
+</header>

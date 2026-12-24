@@ -1,0 +1,83 @@
+---
+import "@/styles/main.css";
+import HeaderComponent from "@/components/layout/header.component.astro";
+import SidebarComponent from "@/components/layout/sidebar.component.astro";
+import LivePanelComponent from "@/components/layout/live-panel.component.astro";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "BDEV Repo Suite v6" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-bg text-zinc-100 antialiased">
+    <HeaderComponent />
+
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <SidebarComponent />
+
+      <main class="flex-1 flex flex-col min-w-0 bg-bg">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-surface/40">
+          <div class="flex items-center gap-2 min-w-0">
+            <i
+              id="active-file-icon"
+              data-lucide="folder-tree"
+              class="w-4 h-4 text-accentCyan shrink-0"
+            ></i>
+            <span
+              id="active-file-path"
+              class="font-mono text-xs sm:text-sm font-medium text-zinc-100 truncate"
+            >
+              Árbol Completo
+            </span>
+            <span
+              id="active-file-modified"
+              class="hidden text-[10px] font-mono px-1.5 py-0.5 rounded bg-accentPurple/15 text-accentPurple border border-accentPurple/30"
+            >
+              modificado
+            </span>
+          </div>
+          <div
+            id="active-file-hint"
+            class="text-[11px] font-mono text-zinc-500"
+          >
+            Vista general de arquitectura
+          </div>
+        </div>
+
+        <div
+          id="workspace-content"
+          class="flex-1 overflow-y-auto p-4 md:p-5 space-y-4"
+        >
+          <slot />
+        </div>
+
+        <LivePanelComponent />
+      </main>
+    </div>
+
+    <slot name="modals" />
+
+    <div
+      id="toast"
+      class="fixed top-5 right-5 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-lg bg-surface border border-semanticEmerald/50 text-xs font-medium text-semanticEmerald shadow-2xl"
+    >
+      <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0"></i>
+      <span id="toast-msg">Listo</span>
+    </div>
+  </body>
+</html>

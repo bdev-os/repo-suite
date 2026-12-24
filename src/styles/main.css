@@ -1,0 +1,200 @@
+@import "tailwindcss";
+@import "@mdi/font/css/materialdesignicons.min.css";
+
+@theme {
+  --color-bg: #09090b;
+  --color-surface: #18181b;
+  --color-surfaceHover: #222228;
+  --color-border: #27272a;
+  --color-accentCyan: #22d3ee;
+  --color-accentPurple: #a855f7;
+  --color-semanticEmerald: #34d399;
+  --color-semanticRed: #f87171;
+  --color-semanticAmber: #fbbf24;
+  --font-sans: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #09090b;
+  color: #f4f4f5;
+  font-family: "Inter", sans-serif;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 1.05rem;
+  height: 1.05rem;
+  min-width: 1.05rem;
+  border-radius: 0.35rem;
+  border: 1.5px solid #3f3f46;
+  background-color: #09090b;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+
+input[type="checkbox"]:hover {
+  border-color: #22d3ee;
+  background-color: #111116;
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.25);
+}
+
+input[type="checkbox"]:checked {
+  background-color: #22d3ee;
+  border-color: #22d3ee;
+}
+
+input[type="checkbox"]:checked::after {
+  content: "";
+  width: 0.32rem;
+  height: 0.56rem;
+  border: solid #09090b;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-0.5px, -0.5px);
+}
+
+input[type="checkbox"]:active {
+  transform: scale(0.94);
+}
+
+.md-preview h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  margin: 0 0 0.6rem 0;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid #27272a;
+}
+
+.md-preview h2 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #22d3ee;
+  margin: 0.9rem 0 0.4rem 0;
+}
+
+.md-preview h3 {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #e4e4e7;
+  margin: 0.75rem 0 0.3rem 0;
+}
+
+.md-preview p {
+  font-size: 0.84rem;
+  color: #d4d4d8;
+  line-height: 1.55;
+  margin-bottom: 0.55rem;
+}
+
+.md-preview ul,
+.md-preview ol {
+  margin: 0.3rem 0 0.6rem 1.25rem;
+  color: #d4d4d8;
+  font-size: 0.84rem;
+  list-style-type: disc;
+}
+
+.md-preview blockquote {
+  border-left: 3px solid #a855f7;
+  padding-left: 0.75rem;
+  color: #a1a1aa;
+  margin: 0.5rem 0;
+}
+
+.md-preview pre {
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 0.5rem;
+  padding: 0.7rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+.md-preview code {
+  font-family: "JetBrains Mono", monospace;
+  background: #09090b;
+  color: #34d399;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.25rem;
+  font-size: 0.76rem;
+  border: 1px solid #27272a;
+}
+
+.md-preview pre code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #e4e4e7;
+}
+
+.md-preview a {
+  color: #22d3ee;
+  text-decoration: underline;
+}
+
+.md-preview img {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.1rem 0.2rem 0.1rem 0;
+  border-radius: 0.25rem;
+}
+
+.md-preview input[type="checkbox"] {
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.tok-key {
+  color: #22d3ee;
+}
+
+.tok-str {
+  color: #34d399;
+}
+
+.tok-comment {
+  color: #71717a;
+  font-style: italic;
+}
+
+.tok-bool {
+  color: #a855f7;
+}
+
+.tok-h {
+  color: #22d3ee;
+  font-weight: 600;
+}

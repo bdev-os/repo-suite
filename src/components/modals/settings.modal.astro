@@ -1,0 +1,177 @@
+---
+---
+
+<div
+  id="settings-global-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="settings-modal-title"
+>
+  <div class="w-full max-w-xl bg-surface border border-border rounded-xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-border">
+      <div>
+        <h2 id="settings-modal-title" class="text-sm font-semibold text-white">
+          Configuración global
+        </h2>
+        <p id="settings-modal-subtitle" class="text-[11px] text-zinc-400">
+          Preferencias por defecto guardadas en tu equipo para nuevos
+          repositorios.
+        </p>
+      </div>
+      <button
+        id="btn-close-settings-modal"
+        type="button"
+        class="p-1.5 rounded-lg hover:bg-surfaceHover text-zinc-400 hover:text-white transition"
+        aria-label="Cerrar modal"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto max-h-[75vh]">
+      <div class="p-3.5 rounded-lg bg-bg/70 border border-border space-y-2.5">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-accentCyan">
+          GitHub
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label
+              for="modal-global-gh-username"
+              class="block text-[11px] text-zinc-400 mb-1"
+            >
+              Usuario
+            </label>
+            <input
+              id="modal-global-gh-username"
+              type="text"
+              placeholder="usuario_github"
+              class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan"
+            />
+          </div>
+          <div>
+            <label
+              for="modal-global-gh-email"
+              class="block text-[11px] text-zinc-400 mb-1"
+            >
+              Correo
+            </label>
+            <input
+              id="modal-global-gh-email"
+              type="email"
+              placeholder="correo@ejemplo.com"
+              class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-semanticEmerald outline-none focus:border-accentCyan"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-lg bg-bg/70 border border-border space-y-2.5">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-accentPurple">
+          GitLab
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label
+              for="modal-global-gl-username"
+              class="block text-[11px] text-zinc-400 mb-1"
+            >
+              Usuario
+            </label>
+            <input
+              id="modal-global-gl-username"
+              type="text"
+              placeholder="usuario_gitlab"
+              class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentPurple"
+            />
+          </div>
+          <div>
+            <label
+              for="modal-global-gl-email"
+              class="block text-[11px] text-zinc-400 mb-1"
+            >
+              Correo
+            </label>
+            <input
+              id="modal-global-gl-email"
+              type="email"
+              placeholder="correo@ejemplo.com"
+              class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-semanticEmerald outline-none focus:border-accentPurple"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label
+            for="modal-global-license"
+            class="block text-[11px] text-zinc-400 mb-1"
+          >
+            Licencia por defecto
+          </label>
+          <select
+            id="modal-global-license"
+            class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan"
+          >
+            <option value="MIT">MIT</option>
+            <option value="Apache-2.0">Apache 2.0</option>
+            <option value="GPL-3.0">GPL-3.0</option>
+            <option value="BSD-3-Clause">BSD-3-Clause</option>
+            <option value="ISC">ISC</option>
+            <option value="Proprietary">Proprietary</option>
+          </select>
+        </div>
+        <div>
+          <label
+            for="modal-global-copyright-year"
+            class="block text-[11px] text-zinc-400 mb-1"
+          >
+            Año copyright
+          </label>
+          <input
+            id="modal-global-copyright-year"
+            type="text"
+            placeholder="2026"
+            class="w-full px-3 py-1.5 rounded-lg bg-bg border border-border font-mono text-xs text-white outline-none focus:border-accentCyan"
+          />
+        </div>
+        <div class="flex flex-col justify-end gap-2 pb-1">
+          <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+            <input
+              id="modal-global-commit-emojis"
+              type="checkbox"
+              class="accent-cyan-400"
+            />
+            <span>Emojis en commits</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+            <input
+              id="modal-global-include-copyright"
+              type="checkbox"
+              class="accent-cyan-400"
+            />
+            <span>Incluir copyright</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t border-border bg-bg/50 flex items-center justify-end gap-2">
+      <button
+        id="btn-cancel-settings-modal"
+        type="button"
+        class="px-3.5 py-1.5 rounded-lg border border-border text-xs font-medium text-zinc-300 hover:bg-surfaceHover transition"
+      >
+        Cancelar
+      </button>
+      <button
+        id="btn-save-global-settings"
+        type="button"
+        class="px-4 py-1.5 rounded-lg bg-accentPurple hover:bg-purple-400 text-white text-xs font-semibold transition"
+      >
+        Guardar global
+      </button>
+    </div>
+  </div>
+</div>

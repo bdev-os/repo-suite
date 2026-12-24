@@ -1,0 +1,118 @@
+---
+---
+
+<div
+  id="init-repo-modal"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="init-repo-modal-title"
+>
+  <div class="w-full max-w-xl bg-surface border border-border rounded-xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between px-5 py-3.5 border-b border-border">
+      <div>
+        <h2 id="init-repo-modal-title" class="text-sm font-semibold text-white">
+          Inicializar repositorio Git
+        </h2>
+        <p id="init-repo-modal-subtitle" class="text-[11px] text-zinc-400">
+          Ejecuta <span class="font-mono text-accentCyan">git init</span> y
+          agrega uno o varios remotes.
+        </p>
+      </div>
+      <button
+        id="btn-close-init-repo-modal"
+        type="button"
+        class="p-1.5 rounded-lg hover:bg-surfaceHover text-zinc-400 hover:text-white transition"
+        aria-label="Cerrar modal"
+      >
+        <i class="mdi mdi-close text-base leading-none"></i>
+      </button>
+    </div>
+
+    <div
+      id="init-repo-step-remotes"
+      class="p-5 space-y-3 overflow-y-auto max-h-[70vh]"
+    >
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+          Remotes
+        </span>
+        <button
+          id="btn-add-init-remote-row"
+          type="button"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-accentCyan/15 hover:bg-accentCyan/25 border border-accentCyan/40 text-xs font-semibold text-accentCyan transition"
+        >
+          <span>+</span>
+          <span>Agregar remote</span>
+        </button>
+      </div>
+
+      <div id="init-repo-remotes-list" class="space-y-2.5"></div>
+    </div>
+
+    <div id="init-repo-step-scaffold" class="hidden p-5 space-y-3">
+      <div class="p-3.5 rounded-lg bg-semanticEmerald/10 border border-semanticEmerald/30 text-xs text-semanticEmerald flex items-center gap-2">
+        <i class="mdi mdi-check-circle-outline text-base leading-none"></i>
+        <span>El repositorio Git fue inicializado correctamente.</span>
+      </div>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        ¿Quieres crear <span class="font-mono text-accentCyan">README.md</span>{" "}
+        y <span class="font-mono text-accentPurple">LICENSE</span> de una vez?
+      </p>
+      <div class="p-3 rounded-lg bg-bg/70 border border-border font-mono text-[11px] text-zinc-300 space-y-1">
+        <div>
+          README.md:{" "}
+          <span id="scaffold-preview-readme" class="text-accentCyan">
+            # repo
+          </span>
+        </div>
+        <div>
+          LICENSE:{" "}
+          <span id="scaffold-preview-license" class="text-accentPurple">
+            MIT
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="init-repo-footer-remotes"
+      class="px-5 py-3.5 border-t border-border bg-bg/50 flex items-center justify-end gap-2"
+    >
+      <button
+        id="btn-cancel-init-repo-modal"
+        type="button"
+        class="px-3.5 py-1.5 rounded-lg border border-border text-xs font-medium text-zinc-300 hover:bg-surfaceHover transition"
+      >
+        Cancelar
+      </button>
+      <button
+        id="btn-confirm-init-repo"
+        type="button"
+        class="px-4 py-1.5 rounded-lg bg-accentCyan hover:bg-cyan-300 disabled:opacity-60 disabled:cursor-not-allowed text-zinc-950 text-xs font-bold transition"
+      >
+        Inicializar y guardar
+      </button>
+    </div>
+
+    <div
+      id="init-repo-footer-scaffold"
+      class="hidden px-5 py-3.5 border-t border-border bg-bg/50 flex items-center justify-end gap-2"
+    >
+      <button
+        id="btn-skip-scaffold-files"
+        type="button"
+        class="px-3.5 py-1.5 rounded-lg border border-border text-xs font-medium text-zinc-300 hover:bg-surfaceHover transition"
+      >
+        No, ahora no
+      </button>
+      <button
+        id="btn-confirm-scaffold-files"
+        type="button"
+        class="px-4 py-1.5 rounded-lg bg-accentPurple hover:bg-purple-400 disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-semibold transition"
+      >
+        Sí, crear archivos
+      </button>
+    </div>
+  </div>
+</div>

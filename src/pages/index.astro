@@ -1,0 +1,22 @@
+---
+import BaseLayout from "@/layouts/base.layout.astro";
+import SettingsView from "@/components/views/settings.view.astro";
+import SettingsModal from "@/components/modals/settings.modal.astro";
+import InitRepoModal from "@/components/modals/init-repo.modal.astro";
+---
+
+<BaseLayout title="BDEV Repo Suite v6">
+  <SettingsView />
+  <Fragment slot="modals">
+    <SettingsModal />
+    <InitRepoModal />
+  </Fragment>
+</BaseLayout>
+
+<script>
+  import { createIcons, icons } from "lucide";
+  import { initSettingsModule } from "@/scripts/controllers/settings.controller";
+
+  createIcons({ icons });
+  void initSettingsModule();
+</script>

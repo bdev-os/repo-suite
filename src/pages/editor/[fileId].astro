@@ -1,16 +1,14 @@
 ---
-// src/pages/editor/[fileId].astro
 export const prerender = false;
 
 import MainLayout from "@/layouts/base.layout.astro";
-import SettingsView from "@/components/views/settings.view.astro";
-import PackageJsonView from "@/components/views/package-json.view.astro";
-
-
+import SettingsView from "@/views/settings.view.astro";
+import PackageJsonView from "@/views/package-json.view.astro";
+import SettingsModal from "@/components/modals/settings.modal.astro";
+import InitRepoModal from "@/components/modals/init-repo.modal.astro";
 import { buildCatalog } from "@/lib/catalog";
-import type { RepoContext } from "@/lib/types";
+import type { RepoContext } from "@/types/suite.types";
 
-// 1. Leer contexto desde cookie
 const ctxCookie = Astro.cookies.get("bdev_ctx")?.value;
 const defaultContext: RepoContext = {
   provider: "github",
@@ -35,7 +33,6 @@ if (ctxCookie) {
   }
 }
 
-// 2. Validar acceso a la ruta solicitada
 const allowedCatalog = buildCatalog(context);
 const { fileId } = Astro.params;
 const currentFile = allowedCatalog.find((item) => item.id === fileId);
@@ -51,5 +48,22 @@ if (!currentFile) {
     <SettingsView />
   ) : currentFile.id === "package_json" ? (
     <PackageJsonView />
-  ) : currentFile.id === "tree"}
+  ) : (
+    <div class="p-5 rounded-xl bg-surface border border-border space-y-1">
+      <div class="text-xs font-mono text-accentCyan">{currentFile.path}</div>
+      <div class="text-xs text-zinc-400">{currentFile.desc}</div>
+    </div>
+  )}
+
+  <Fragment slot="modals">
+    <SettingsModal />
+    <InitRepoModal />
+  </Fragment>
 </MainLayout>
+
+<script>
+  import { initSettingsModule } from "@/controllers/settings.controller";
+  document.addEventListener("DOMContentLoaded", () => {
+    void initSettingsModule();
+  });
+</script>

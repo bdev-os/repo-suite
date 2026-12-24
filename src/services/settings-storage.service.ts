@@ -4,6 +4,7 @@ import {
   createEmptySettingsSchema,
   hasAnySettingsData,
   normalizeSettingsSchema,
+  normalizeLocalSettingsSchema,
 } from "@/config/settings-schema.config";
 import type {
   JsonSettingsSchema,
@@ -71,13 +72,16 @@ export async function saveSettingsScope(
   scope: "local" | "global",
   data: JsonSettingsSchema,
 ): Promise<"server" | "browser"> {
-  const normalized = normalizeSettingsSchema(data);
+  const payload =
+    scope === "local"
+      ? normalizeLocalSettingsSchema(data)
+      : normalizeSettingsSchema(data);
 
   try {
     const response = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scope, data: normalized }),
+      body: JSON.stringify({ scope, data: payload }),
     });
 
     if (response.ok) {
@@ -87,7 +91,7 @@ export async function saveSettingsScope(
 
   const key =
     scope === "local" ? BROWSER_LOCAL_STORAGE_KEY : BROWSER_GLOBAL_STORAGE_KEY;
-  localStorage.setItem(key, JSON.stringify(normalized));
+  localStorage.setItem(key, JSON.stringify(payload));
   return "browser";
 }
 

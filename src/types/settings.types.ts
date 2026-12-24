@@ -1,42 +1,37 @@
-export type GitProvider = "github" | "gitlab";
+import type { GitRemoteEntry, Provider, Scope } from "@/types/suite.types";
 
-export type RepoScope = "org" | "repo" | "profile";
-
+/**
+ * Represents identity credentials for a Git hosting provider.
+ */
 export interface ProviderIdentity {
   username: string;
   email: string;
 }
 
+/**
+ * Represents a repository entry recorded in the global audit history.
+ */
 export interface AuditedRepoEntry {
   name: string;
   path: string;
-  provider: GitProvider;
+  provider: Provider;
   auditedAt: string;
 }
 
-export interface GitRemoteEntry {
+/**
+ * Represents a configured remote persisted inside `.reposuiterc.json`.
+ */
+export interface PersistedRemoteEntry {
   name: string;
-  fetchUrl: string;
-  pushUrl: string;
+  url: string;
 }
 
-export interface RepoDetectionResult {
-  initialized: boolean;
-  repoRoot: string;
-  branch: string;
-  owner: string;
-  repoName: string;
-  remotes: Array<{ name: string; fetchUrl: string; pushUrl: string }>;
-  primaryProvider: "github" | "gitlab" | null;
-  providers: Array<"github" | "gitlab">;
-  hasGitHub: boolean;
-  hasGitLab: boolean;
-  scope: RepoScope;
-  /** Archivos en la raíz del repo (para detectar stack) */
-  files: string[]; // ← NUEVO
-}
-
+/**
+ * Represents the flat JSON schema persisted for local and global settings.
+ */
 export interface JsonSettingsSchema {
+  provider?: Provider | null;
+  remotes?: PersistedRemoteEntry[];
   github: ProviderIdentity;
   gitlab: ProviderIdentity;
   commitEmojis: boolean;
@@ -46,6 +41,9 @@ export interface JsonSettingsSchema {
   auditedRepos: AuditedRepoEntry[];
 }
 
+/**
+ * Represents both settings scopes loaded from the backend or browser fallback.
+ */
 export interface LoadedSettingsBundle {
   local: JsonSettingsSchema;
   global: JsonSettingsSchema;
@@ -56,7 +54,31 @@ export interface LoadedSettingsBundle {
   source: "server" | "browser";
 }
 
+/**
+ * Represents the payload sent to `PUT /api/settings`.
+ */
 export interface SettingsApiPayload {
   scope: "local" | "global";
   data: JsonSettingsSchema;
 }
+
+/**
+ * Represents a remote name and URL pair submitted during `git init`.
+ */
+export interface InitRemotePayload {
+  name: string;
+  url: string;
+}
+
+/**
+ * Represents options used to scaffold initial repository files.
+ */
+export interface ScaffoldFilesPayload {
+  repoName: string;
+  licenseType: string;
+  includeCopyright: boolean;
+  copyrightYear: string;
+  holder: string;
+}
+
+export type { GitRemoteEntry, Provider as GitProvider, Scope as RepoScope };

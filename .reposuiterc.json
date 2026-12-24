@@ -1,0 +1,15 @@
+{
+  "github": {
+    "username": "bracodev",
+    "email": "hi@bracodev"
+  },
+  "gitlab": {
+    "username": "",
+    "email": ""
+  },
+  "commitEmojis": true,
+  "defaultLicense": "MIT",
+  "includeCopyright": true,
+  "copyrightYear": "2026",
+  "auditedRepos": []
+}
